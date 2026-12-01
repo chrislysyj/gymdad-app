@@ -315,11 +315,21 @@ a{color:var(--electric)}a:hover{color:#7BE0FF}
 <p style="margin:0;font-size:17px;line-height:1.5;color:var(--ink2)">Jim's workouts, machine how-tos and meal prep. No pressure, no jargon. Ask him anything.</p>
 <div class="card" style="padding:18px;display:flex;flex-direction:column;gap:10px">
 <label for="dob" style="font-weight:600;font-size:15px">Date of birth</label>
-<input id="dob" class="field" type="date" value="${esc(s.dob)}" ${input((e) => set({ dob: e.target.value, tooYoung: false }))}>
+<input id="dob" class="field" type="date" max="${new Date().toISOString().slice(0, 10)}" value="${esc(s.dob)}" ${input((e) => {
+      // Record the date without re-rendering: rebuilding a date field mid-edit resets its day/month/year
+      // position and closes the iPhone date wheel (GitHub issue #1).
+      state.dob = e.target.value;
+      if (state.tooYoung) { state.tooYoung = false; document.getElementById('dob-alert')?.remove(); }
+    })}>
 <div style="font-size:14px;line-height:1.45;color:var(--ink2)">You need to be 16 or over to join. We only use this to check your age.</div>
 </div>
-${s.tooYoung ? `<div role="alert" style="background:var(--bad-bg);color:var(--bad);border-radius:12px;padding:14px;font-size:15px;line-height:1.45">Sorry, Gym Dad is for people aged 16 and over. Jim's videos are still on TikTok and Instagram.</div>` : ''}
-<button class="btn" ${click(() => ageFrom(s.dob) >= 16 ? set({ gate: false, tooYoung: false }) : set({ tooYoung: true }))} style="background:${ACCENT};color:var(--on-electric)">Let's go</button>
+${s.tooYoung ? `<div id="dob-alert" role="alert" style="background:var(--bad-bg);color:var(--bad);border-radius:12px;padding:14px;font-size:15px;line-height:1.45">${s.tooYoung === 'missing' ? 'Please enter your date of birth.' : "Sorry, Gym Dad is for people aged 16 and over. Jim's videos are still on TikTok and Instagram."}</div>` : ''}
+<button class="btn" ${click(() => {
+      const dob = state.dob; // read live state: the date field no longer re-renders the screen
+      if (!dob) set({ tooYoung: 'missing' });
+      else if (ageFrom(dob) >= 16) set({ gate: false, tooYoung: false });
+      else set({ tooYoung: 'young' });
+    })} style="background:${ACCENT};color:var(--on-electric)">Let's go</button>
 <div class="note">Prototype note: this is the simple date-of-birth check agreed for version 1. Stronger checks can come later.</div>
 </div>
 </div>`;
