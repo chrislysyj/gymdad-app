@@ -9,8 +9,8 @@ Designed for iPhone first; it also resizes for a Mac screen.
 ## What's in it
 
 - Simple 16+ date-of-birth check at sign-up
-- Home: today's workout pick, Latest on TikTok, dad joke of the day, meal prep and machine how-to carousels
-- Latest on TikTok: Jim's live feed via TikTok's official creator embed, so new posts appear without uploading anything (loaded only when opened)
+- Home: today's workout pick, Latest on TikTok and Instagram cards, dad joke of the day, meal prep and machine how-to carousels
+- Jim's latest: a TikTok tab with Jim's live feed via TikTok's official creator embed (updates by itself), and an Instagram tab with his latest reels via Instagram's official post embed. Instagram has no feed embed, so new posts are added by pasting a link in Jim's corner. Each network's code loads only when its tab is first opened
 - Library: exercises, workouts and recipes with search; recipes show macros and scale by servings; workouts can be ticked off set by set (preview only, nothing is saved)
 - Ask Jim: public Q&A forum with a simulated automatic flagging scan
 - Jim's corner: posting to the library and a moderator flag queue

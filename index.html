@@ -69,8 +69,11 @@ a{color:var(--electric)}a:hover{color:#7BE0FF}
 .glow,.sechead h2,h2.disp{color:var(--electric);text-shadow:var(--glow)}
 .tile .t{color:var(--ink)}
 .tile:hover .t{color:var(--electric)}
-#tiktok-layer{position:fixed;inset:0;z-index:30;background:var(--paper);overflow-y:auto;-webkit-overflow-scrolling:touch}
-#tiktok-layer[hidden]{display:none}
+#social-layer{position:fixed;inset:0;z-index:30;background:var(--paper);overflow-y:auto;-webkit-overflow-scrolling:touch}
+#social-layer[hidden],#social-layer section[hidden]{display:none!important}
+#social-layer section{display:flex}
+#ig-slot .instagram-media{margin:0!important;width:100%!important;max-width:540px!important;min-width:280px!important;border-radius:14px!important}
+#ig-slot .instagram-media a{color:var(--electric);font-weight:700}
 #tt-slot .tiktok-embed{margin:0;width:100%;max-width:780px;min-width:288px;border:0}
 #tt-slot .tiktok-embed a{color:var(--electric);font-weight:700}
 .avatar{flex:none;border-radius:999px;object-fit:cover;border:2px solid var(--ring);background:var(--brand)}
@@ -92,20 +95,31 @@ a{color:var(--electric)}a:hover{color:#7BE0FF}
 <body>
 <div id="app"></div>
 
-<!-- TikTok feed view. Lives outside #app so re-renders never reload the embed. -->
-<div id="tiktok-layer" hidden role="dialog" aria-modal="true" aria-labelledby="tt-title">
+<!-- Social feed view (TikTok + Instagram). Lives outside #app so re-renders never reload the embeds. -->
+<div id="social-layer" hidden role="dialog" aria-modal="true" aria-labelledby="sl-title">
 <div class="wrap view" style="padding-bottom:40px">
-<button id="tt-close" class="pill" style="align-self:flex-start">‹ Back</button>
+<button id="sl-close" class="pill" style="align-self:flex-start">‹ Back</button>
 <div style="display:flex;gap:14px;align-items:center">
 <img class="avatar" src="assets/jim-avatar.jpg" alt="" width="64" height="64" style="width:64px;height:64px">
 <div style="display:flex;flex-direction:column;gap:2px">
-<h1 id="tt-title" class="disp glow" style="margin:0;font-size:30px;line-height:1.1">Latest on TikTok</h1>
+<h1 id="sl-title" class="disp glow" style="margin:0;font-size:30px;line-height:1.1">Jim's latest</h1>
 <div style="font-size:15px;color:var(--ink2)">@gymdad_jim · new clips most days</div>
 </div>
 </div>
+<div role="tablist" aria-label="Choose a feed" style="display:flex;gap:8px">
+<button class="pill" role="tab" id="tab-tiktok" data-net="tiktok" aria-controls="panel-tiktok">TikTok</button>
+<button class="pill" role="tab" id="tab-instagram" data-net="instagram" aria-controls="panel-instagram">Instagram</button>
+</div>
+<section id="panel-tiktok" role="tabpanel" aria-labelledby="tab-tiktok" style="display:flex;flex-direction:column;gap:16px">
 <div id="tt-slot" class="card" style="padding:10px;min-height:410px;display:flex;justify-content:center;align-items:flex-start;overflow:hidden"></div>
 <a class="btn" href="https://www.tiktok.com/@gymdad_jim" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;text-decoration:none;background:var(--electric);color:var(--on-electric)">Open Jim's TikTok</a>
 <div class="note">Shown with TikTok's own creator embed, so it updates by itself whenever Jim posts. Nothing is uploaded or copied into the app.</div>
+</section>
+<section id="panel-instagram" role="tabpanel" aria-labelledby="tab-instagram" hidden style="flex-direction:column;gap:16px">
+<div id="ig-slot" style="display:flex;flex-direction:column;gap:16px;align-items:center"></div>
+<a class="btn" href="https://www.instagram.com/gymdad_jim/" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;text-decoration:none;background:var(--electric);color:var(--on-electric)">Open Jim's Instagram</a>
+<div class="note">Jim's latest reels, shown with Instagram's own post embed. Instagram has no automatic feed embed, so new posts appear when their link is pasted in Jim's corner. Nothing is uploaded.</div>
+</section>
 </div>
 </div>
 
@@ -225,7 +239,7 @@ a{color:var(--electric)}a:hover{color:#7BE0FF}
     servings: {}, session: null, joke: new Date().getDate() % JOKES.length, jokeOpen: false,
     ask: '', notice: '', threads: null, queue: null, helpful: {},
     studioSeg: 'post', postType: 'exercises', postTitle: '', postLink: '',
-    extra: [], toast: ''
+    extra: [], toast: '', igLink: ''
   };
   let lastView = '';
   const set = (o) => { state = Object.assign({}, state, o); render(); };
@@ -336,11 +350,13 @@ ${s.tooYoung ? `<div role="alert" style="background:var(--bad-bg);color:var(--ba
 </div>
 </button>
 
-<button ${click(openTikTok)} class="card" style="padding:14px 16px;display:flex;align-items:center;gap:14px;text-align:left;cursor:pointer;border-color:rgba(31,200,255,.4);box-shadow:0 0 28px rgba(31,200,255,.10)">
-${avatar(52)}
-<span style="flex:1;display:flex;flex-direction:column;gap:2px"><span class="disp glow" style="font-size:18px">Latest on TikTok</span><span style="font-size:14px;color:var(--ink2);line-height:1.35">Jim's newest clips, straight from @gymdad_jim</span></span>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px">
+${[['tiktok', 'Latest on TikTok', 'Newest clips, live'], ['instagram', 'Latest on Instagram', 'Newest reels']].map(([net, title, sub]) => `
+<button ${click(() => openSocial(net))} class="card" style="padding:14px;display:flex;align-items:center;gap:12px;text-align:left;cursor:pointer;border-color:rgba(31,200,255,.4);box-shadow:0 0 28px rgba(31,200,255,.10)">
 <span aria-hidden="true" style="flex:none;width:44px;height:44px;border-radius:999px;background:var(--electric);color:var(--on-electric);display:flex;align-items:center;justify-content:center;font-size:16px;padding-left:3px;box-shadow:var(--glow)">▶</span>
-</button>
+<span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><span class="disp glow" style="font-size:16px;line-height:1.2">${title}</span><span style="font-size:13px;color:var(--ink2);line-height:1.35">${sub}</span></span>
+</button>`).join('')}
+</div>
 
 <div class="card" style="padding:16px 18px;display:flex;flex-direction:column;gap:10px;background:var(--surface);border-color:rgba(255,212,0,.35)">
 <div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><span style="font:700 13px Inter,sans-serif;color:var(--yellow);letter-spacing:.04em;text-transform:uppercase">Dad joke of the day</span><img src="${JIM.logo}" alt="" style="width:56px;height:56px;border-radius:999px;object-fit:cover;background:#fff;border:2px solid var(--yellow)"></div>
@@ -614,7 +630,14 @@ ${segDefs.map((g) => `<button class="pill ${s.postType === g[0] ? 'on' : ''}" ${
 <label for="ptitle" style="font:600 15px Inter,sans-serif">Title</label>
 <input id="ptitle" class="field" type="text" value="${esc(s.postTitle)}" ${input((e) => set({ postTitle: e.target.value }))} placeholder="e.g. Cable machine: fixing a stuck pulley">
 <button class="btn" ${click(submitPost)} style="background:${ACCENT};color:var(--on-electric)">Post to the library</button>
-<div class="note">Whether TikTok lets the app pull in his videos automatically still needs checking. Links and embeds will work either way.</div>
+<div class="note">Jim's TikTok feed already shows in the app by itself. Filing a video into the library with one tap needs TikTok's developer API (planned).</div>
+</div>
+<div class="card" style="padding:16px;display:flex;flex-direction:column;gap:12px">
+<div class="disp glow" style="font-size:19px">Add to Latest on Instagram</div>
+<label for="iglink" style="font:600 15px Inter,sans-serif">Paste an Instagram post or reel link</label>
+<input id="iglink" class="field" type="url" value="${esc(s.igLink)}" ${input((e) => set({ igLink: e.target.value }))} placeholder="https://www.instagram.com/reel/...">
+<button class="btn" ${click(() => { if (addInstagramPost(s.igLink)) { set({ igLink: '' }); flash('Added to Latest on Instagram'); } else flash('That doesn\'t look like an Instagram post link'); })} style="background:${ACCENT};color:var(--on-electric)">Add to the feed</button>
+<div class="note">Instagram has no automatic feed embed, so each new post is one paste. Nothing is uploaded; the post plays from Instagram.</div>
 </div>` : `
 <div style="display:flex;flex-direction:column;gap:10px">
 <div style="font-size:14px;color:var(--muted);line-height:1.45">Posts the automatic scan flagged. A person makes the final call.</div>
@@ -705,31 +728,71 @@ ${tabDefs.map((t) => `
 
   render();
 
-  // ---------- TikTok feed (TikTok's official creator embed) ----------
-  function openTikTok() {
-    const layer = document.getElementById('tiktok-layer');
-    if (!layer.dataset.loaded) {
-      // Load TikTok's embed only the first time someone opens the feed.
-      document.getElementById('tt-slot').innerHTML =
+  // ---------- Social feeds: TikTok (creator embed) + Instagram (post embeds) ----------
+  // Jim's latest Instagram reels (newest first, pinned posts skipped). New ones are added by pasting a link in Jim's corner.
+  const IG_POSTS = [
+    'https://www.instagram.com/reel/DgS-Kg5Rfar/',
+    'https://www.instagram.com/reel/DgN85PxRZxb/',
+    'https://www.instagram.com/reel/DgLadvDKNlY/',
+    'https://www.instagram.com/reel/DgIh6ylxEik/'
+  ];
+  const loaded = { tiktok: false, instagram: false };
+  const $ = (id) => document.getElementById(id);
+  const loadScript = (src) => { const sc = document.createElement('script'); sc.async = true; sc.src = src; document.body.appendChild(sc); };
+  const igQuote = (url) =>
+    `<blockquote class="instagram-media" data-instgrm-permalink="${url}?utm_source=ig_embed" data-instgrm-version="14">` +
+    `<a href="${url}" target="_blank" rel="noopener">View this reel on Instagram</a></blockquote>`;
+  const igProcess = () => { if (window.instgrm && window.instgrm.Embeds) window.instgrm.Embeds.process(); };
+
+  function loadFeed(net) {
+    if (loaded[net]) return;
+    loaded[net] = true;
+    if (net === 'tiktok') {
+      $('tt-slot').innerHTML =
         '<blockquote class="tiktok-embed" cite="https://www.tiktok.com/@gymdad_jim" data-unique-id="gymdad_jim" data-embed-type="creator">' +
         '<section><a target="_blank" rel="noopener" href="https://www.tiktok.com/@gymdad_jim?refer=creator_embed">@gymdad_jim on TikTok</a></section></blockquote>';
-      const sc = document.createElement('script');
-      sc.async = true;
-      sc.src = 'https://www.tiktok.com/embed.js';
-      document.body.appendChild(sc);
-      layer.dataset.loaded = '1';
+      loadScript('https://www.tiktok.com/embed.js');
+    } else {
+      $('ig-slot').innerHTML = IG_POSTS.map(igQuote).join('');
+      if (window.instgrm) igProcess(); else loadScript('https://www.instagram.com/embed.js');
     }
+  }
+  function showFeed(net) {
+    ['tiktok', 'instagram'].forEach((n) => {
+      const on = n === net;
+      $('panel-' + n).hidden = !on;
+      const tab = $('tab-' + n);
+      tab.classList.toggle('on', on);
+      tab.setAttribute('aria-selected', on);
+    });
+    loadFeed(net); // each network's code loads only the first time its tab is opened
+  }
+  function openSocial(net) {
+    const layer = $('social-layer');
+    showFeed(net);
     layer.hidden = false;
     document.body.style.overflow = 'hidden';
     layer.scrollTop = 0;
-    document.getElementById('tt-close').focus();
+    $('sl-close').focus();
   }
-  function closeTikTok() {
-    document.getElementById('tiktok-layer').hidden = true;
+  function closeSocial() {
+    $('social-layer').hidden = true;
     document.body.style.overflow = '';
   }
-  document.getElementById('tt-close').addEventListener('click', closeTikTok);
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !document.getElementById('tiktok-layer').hidden) closeTikTok(); });
+  function addInstagramPost(raw) {
+    const m = String(raw || '').trim().match(/^https?:\/\/(?:www\.)?instagram\.com\/(?:[A-Za-z0-9_.]+\/)?(p|reel)\/([A-Za-z0-9_-]+)/);
+    if (!m) return false;
+    const url = `https://www.instagram.com/${m[1]}/${m[2]}/`;
+    if (!IG_POSTS.includes(url)) {
+      IG_POSTS.unshift(url);
+      if (loaded.instagram) { $('ig-slot').insertAdjacentHTML('afterbegin', igQuote(url)); igProcess(); }
+    }
+    return true;
+  }
+  $('sl-close').addEventListener('click', closeSocial);
+  $('tab-tiktok').addEventListener('click', () => showFeed('tiktok'));
+  $('tab-instagram').addEventListener('click', () => showFeed('instagram'));
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('social-layer').hidden) closeSocial(); });
 })();
 </script>
 </body>
