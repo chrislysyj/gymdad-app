@@ -1,0 +1,6 @@
+# Design-editor source files (kept locally, not part of the web app)
+Main.dc.html
+canvas.json
+project/
+
+.DS_Store

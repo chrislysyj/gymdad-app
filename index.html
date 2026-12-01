@@ -1,0 +1,683 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Gym Dad app prototype</title>
+<!--
+  Standalone Gym Dad prototype. Open this file in a browser; no build step.
+  Needs an internet connection for Google Fonts and the Unsplash stock photos.
+  All content, photos and numbers are placeholders, not Jim's real advice.
+  Optional: ?accent=FFB020 (or 2EC4B6, 7C5CFF) to try another accent colour.
+-->
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="apple-touch-icon" href="assets/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://images.unsplash.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--brand:#1A9BEF;--brand2:#2CB9F6;--ring:#5CE6F2;--yellow:#FFD400;--electric:#1FC8FF;--electric-dim:rgba(31,200,255,.14);--on-electric:#03111A;--glow:0 0 18px rgba(31,200,255,.45);--surface:#12141B;--surface2:#1B1E28;--ink:#F3F5F9;--ink2:#C3C9D6;--muted:#8E96A8;--line:#252935;--paper:#07080B;--blue:#1FC8FF;--sky:#0B1E2C;--info:#9FE3FF;--warn-bg:#2A2208;--bad-bg:#2B1012;--bad:#FF9C9C;--p:#1FC8FF;--c:#FFB020;--f:#A07CFF}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);font-family:Inter,system-ui,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
+button,input,textarea{font-family:inherit;color:inherit}
+button{-webkit-tap-highlight-color:transparent}
+button:active{transform:scale(.98)}
+a{color:var(--electric)}a:hover{color:#7BE0FF}
+.disp{font-family:'Space Grotesk',sans-serif;font-weight:700}
+.shell{display:flex;flex-direction:column;min-height:100vh}
+.main{order:1;flex:1;min-width:0;padding-bottom:90px}
+.nav{order:2;position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:space-around;background:rgba(7,8,11,.9);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:6px 8px calc(10px + env(safe-area-inset-bottom));z-index:5}
+.navbtn{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:48px;min-width:64px;border:0;background:transparent;font-size:12px;font-weight:600;cursor:pointer;border-radius:12px;padding:4px 6px}
+.wrap{max-width:720px;margin:0 auto;padding:20px 20px 8px}
+.brandrow{display:none}
+.view{display:flex;flex-direction:column;gap:22px;animation:fade .28s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
+.sechead{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.sechead h2{margin:0;font:700 19px 'Space Grotesk',sans-serif}
+.link{border:0;background:none;color:var(--blue);font:600 14px Inter,sans-serif;cursor:pointer;min-height:44px;padding:0 4px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px}
+.photo{position:relative;overflow:hidden;background:var(--surface2)}
+.photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.shade::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(18,23,43,.05) 0%,rgba(18,23,43,.25) 40%,rgba(18,23,43,.9) 100%)}
+.chip{display:inline-flex;align-items:center;gap:4px;font:600 12px Inter,sans-serif;padding:4px 9px;border-radius:999px;background:var(--surface2);color:var(--ink2);white-space:nowrap}
+.chip.dark{background:rgba(7,8,11,.72);color:#fff}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.hscroll{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -20px;padding:2px 20px 6px;scrollbar-width:none}
+.hscroll::-webkit-scrollbar{display:none}
+.hscroll>*{scroll-snap-align:start;flex:none;width:200px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.tile{text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:18px;overflow:hidden;padding:0;cursor:pointer;display:flex;flex-direction:column;transition:box-shadow .15s,transform .15s}
+.tile:hover{box-shadow:0 0 0 1px var(--electric),0 8px 28px rgba(31,200,255,.18);transform:translateY(-2px)}
+.tile .photo{aspect-ratio:4/3}
+.tile .body{padding:10px 12px 12px;display:flex;flex-direction:column;gap:6px}
+.tile .t{font:700 15px/1.3 Inter,sans-serif}
+.heart{position:absolute;top:8px;right:8px;z-index:2;width:30px;height:30px;border-radius:999px;background:rgba(7,8,11,.75);display:flex;align-items:center;justify-content:center;font-size:15px}
+.pill{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid #3A4050;cursor:pointer;font:600 14px Inter,sans-serif;background:transparent;color:var(--ink)}
+.pill.on{background:var(--electric);border-color:var(--electric);color:var(--on-electric);box-shadow:var(--glow)}
+.btn{min-height:52px;border:0;border-radius:14px;font:700 16px Inter,sans-serif;cursor:pointer;padding:0 20px}
+.btn.ghost{background:transparent;border:2px solid var(--electric);color:var(--electric)}
+.btn.dark{background:var(--electric);color:var(--on-electric)}
+.field{min-height:48px;border:1px solid #3A4050;border-radius:12px;padding:0 14px;font-size:16px;background:var(--surface2);color:var(--ink);width:100%}
+.field::placeholder{color:#6F7789}
+.field:focus{outline:2px solid var(--electric);outline-offset:1px;border-color:transparent}
+.bar{height:10px;border-radius:999px;background:#262A35;overflow:hidden}
+.bar>span{display:block;height:100%;border-radius:999px;transition:width .4s ease}
+.setdot{width:40px;height:40px;border-radius:999px;border:2px solid var(--electric);background:transparent;color:var(--electric);cursor:pointer;font:700 13px Inter,sans-serif;display:inline-flex;align-items:center;justify-content:center}
+.setdot.done{background:var(--electric);color:var(--on-electric);box-shadow:var(--glow)}
+.note{font-size:13px;line-height:1.45;color:var(--muted)}
+.glow,.sechead h2,h2.disp{color:var(--electric);text-shadow:var(--glow)}
+.tile .t{color:var(--ink)}
+.tile:hover .t{color:var(--electric)}
+.avatar{flex:none;border-radius:999px;object-fit:cover;border:2px solid var(--ring);background:var(--brand)}
+.wide-only{display:none}
+@media (min-width:700px){.wide-only{display:flex}.narrow-only{display:none}}
+@media (min-width:900px){
+.shell{flex-direction:row;background:linear-gradient(90deg,var(--surface) 220px,transparent 220px)}
+.main{order:1;padding-bottom:24px}
+.nav{order:0;position:sticky;top:0;align-self:flex-start;height:100vh;flex-direction:column;justify-content:flex-start;width:220px;gap:6px;padding:24px 14px;border-top:0;border-right:1px solid var(--line);background:var(--surface)}
+.navbtn{flex-direction:row;gap:12px;justify-content:flex-start;width:100%;padding:0 14px;font-size:15px}
+.brandrow{display:flex;align-items:center;gap:10px;font:700 20px 'Space Grotesk',sans-serif;padding:0 10px 18px;white-space:nowrap}
+.wrap{padding-top:36px}
+.hscroll{margin:0;padding:2px 0 6px}
+.hscroll>*{width:220px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+(() => {
+  // ---------- config ----------
+  const qsAccent = new URLSearchParams(location.search).get('accent');
+  const ACCENT = qsAccent && /^#?[0-9a-f]{6}$/i.test(qsAccent) ? '#' + qsAccent.replace('#', '') : '#1FC8FF';
+  // Jim's own brand images (web-sized copies of ../images, made for the prototype)
+  const JIM = {
+    avatar: 'assets/jim-avatar.jpg', portrait: 'assets/jim-portrait-card.jpg', poster: 'assets/jim-poster.jpg',
+    wordmark: 'assets/banner-wordmark.jpg', bannerGD: 'assets/banner-gd.jpg', logo: 'assets/logo-sketch.jpg', mark: 'assets/gd-mark.png'
+  };
+  const avatar = (size = 36) => `<img class="avatar" src="${JIM.avatar}" alt="Jim" width="${size}" height="${size}" style="width:${size}px;height:${size}px">`;
+  // Unsplash stock photos (placeholders until Jim's own photos and clips exist)
+  const IMG = (id, w = 600) => `https://images.unsplash.com/${id}?w=${w}&q=70&auto=format&fit=crop`;
+  const P = {
+    rack: 'photo-1534438327276-14e5300c3a48', crunch: 'photo-1571019613454-1cb2f99b2d8b', deadlift: 'photo-1517836357463-d25dfeac3438',
+    dumbbells: 'photo-1583454110551-21f2fa2afe61', legs: 'photo-1517963879433-6ad2b056d712', row: 'photo-1546483875-ad9014c88eba',
+    situp: 'photo-1594381898411-846e7d193883', ropes: 'photo-1599058917212-d750089bc07e', homekit: 'photo-1584735935682-2f2b69dff9d2',
+    rackblur: 'photo-1576678927484-cc907957088c',
+    oats: 'photo-1488477181946-6428a0291777', chickenbowl: 'photo-1546069901-ba9599a7e63c', pancakes: 'photo-1567620905732-2d1ec7ab7445',
+    stirfry: 'photo-1604908176997-125f25cc6f3d', salmonbowl: 'photo-1490645935967-10de6ba17061', avotoast: 'photo-1541519227354-08fa5d50c44d',
+    jars: 'photo-1505576399279-565b52d4ac71', chickpea: 'photo-1623428187969-5da2dcea5ebf'
+  };
+
+  // ---------- sample content (placeholders) ----------
+  const EXERCISES = [
+    { id: 'e1', title: 'Using the lat pulldown', note: 'Seat height, grip and what you should feel', img: P.rack, level: 'Beginner', mins: 3, muscle: 'Back',
+      lines: ['Adjust the thigh pad so it just touches your legs', 'Hold the bar a little wider than your shoulders', 'Pull to your upper chest, then let it back up slowly', 'Sample: 2 sets of 10 to start'] },
+    { id: 'e2', title: 'Leg press, step by step', note: 'Foot position and a safe depth', img: P.legs, level: 'Beginner', mins: 3, muscle: 'Legs',
+      lines: ['Sit back with your whole back on the pad', 'Feet shoulder width, flat on the plate', 'Lower until your knees are comfortable; never lock them at the top', 'Sample: start light and ask Jim if unsure'] },
+    { id: 'e3', title: 'One-arm dumbbell row', note: 'The friendliest back exercise in the gym', img: P.row, level: 'Beginner', mins: 2, muscle: 'Back',
+      lines: ['One knee and hand on the bench, back flat', 'Pull the dumbbell to your hip, not your shoulder', 'Lower it all the way, slowly', 'Sample: 2 sets of 10 each arm'] },
+    { id: 'e4', title: 'Crunches without neck pain', note: 'Hands light, chin off your chest', img: P.crunch, level: 'Beginner', mins: 2, muscle: 'Core',
+      lines: ['Knees bent, feet flat', 'Fingertips behind your ears, not pulling your head', 'Lift your shoulders, breathe out at the top', 'Sample: 2 sets of 12'] },
+    { id: 'e5', title: 'Your first deadlift', note: 'Start with an empty bar. Seriously.', img: P.deadlift, level: 'Next step', mins: 4, muscle: 'Full body',
+      lines: ['Bar over the middle of your feet', 'Hinge at the hips, flat back, grab the bar', 'Push the floor away and stand tall', 'Sample: 3 sets of 5 with the empty bar'] },
+    { id: 'e6', title: 'Battle ropes for beginners', note: 'Twenty seconds feels like a week', img: P.ropes, level: 'Beginner', mins: 2, muscle: 'Cardio',
+      lines: ['Soft knees, chest up', 'Make small, fast waves from the shoulders', '20 seconds on, 40 seconds off', 'Sample: 5 rounds'] },
+    { id: 'e7', title: 'Fixing a stuck cable pulley', note: 'What to check before telling staff', img: P.rackblur, level: 'Gym life', mins: 2, muscle: 'Machines',
+      lines: ['Check the cable is sitting on the wheel', 'Check the pin is fully in the weight stack', 'Never force it; tell a member of staff', 'Sample steps only, not safety advice'] }
+  ].map((x) => Object.assign({ type: 'exercises' }, x));
+
+  const WORKOUTS = [
+    { id: 'w1', title: 'First week: full body', note: 'Three easy sessions, machines welcome', img: P.situp, level: 'Beginner', mins: 30,
+      tip: 'Leave every session feeling like you could have done one more set. That is how you come back on Thursday.',
+      moves: [{ ex: 'e1', sets: 2, reps: '10' }, { ex: 'e2', sets: 2, reps: '10' }, { ex: 'e3', sets: 2, reps: '10 each' }, { ex: 'e4', sets: 2, reps: '12' }] },
+    { id: 'w2', title: 'Quiet-hour 30 minutes', note: 'For when the gym is empty and you feel braver', img: P.dumbbells, level: 'Beginner', mins: 30,
+      tip: 'Quiet hour is the best time to try a machine for the first time. Nobody is watching. Well, I might be.',
+      moves: [{ ex: 'e2', sets: 3, reps: '10' }, { ex: 'e1', sets: 3, reps: '10' }, { ex: 'e5', sets: 3, reps: '5' }] },
+    { id: 'w3', title: 'Home starter: 20 minutes', note: 'A pair of dumbbells and a bit of floor', img: P.homekit, level: 'Beginner', mins: 20,
+      tip: 'No gym? No problem. Consistency beats fancy kit every time.',
+      moves: [{ ex: 'e3', sets: 3, reps: '10 each' }, { ex: 'e4', sets: 3, reps: '12' }] },
+    { id: 'w4', title: 'Ten-minute finisher', note: 'Ropes and core to end on a high', img: P.ropes, level: 'Next step', mins: 10,
+      tip: 'Finishers are optional. Smiling during them is also optional.',
+      moves: [{ ex: 'e6', sets: 5, reps: '20s' }, { ex: 'e4', sets: 2, reps: '15' }] }
+  ].map((x) => Object.assign({ type: 'workouts' }, x));
+
+  // Macros are per serving, in grams. Calories are worked out from them (4/4/9).
+  const RECIPES = [
+    { id: 'r1', title: "Jim's strawberry overnight oats", note: 'Two minutes tonight, breakfast sorted', img: P.oats, mins: 5, serves: 1, p: 24, c: 55, f: 10, tag: 'Breakfast',
+      ingredients: [[50, 'g', 'rolled oats'], [150, 'ml', 'semi-skimmed milk'], [100, 'g', 'Greek yoghurt (0%)'], [80, 'g', 'strawberries'], [1, 'tsp', 'honey']],
+      method: ['Mix the oats, milk and yoghurt in a jar', 'Top with sliced strawberries and the honey', 'Lid on, fridge overnight, eat cold'] },
+    { id: 'r2', title: 'Chicken salad meal prep', note: 'Five lunches in one hour', img: P.chickenbowl, mins: 60, serves: 5, p: 45, c: 55, f: 12, tag: 'Meal prep',
+      ingredients: [[750, 'g', 'chicken breast'], [350, 'g', 'brown rice (dry)'], [2, '', 'peppers'], [1, '', 'cucumber'], [250, 'g', 'cherry tomatoes'], [5, 'tbsp', 'light dressing']],
+      method: ['Cook the rice and let it cool', 'Season and bake the chicken at 200°C for about 22 minutes', 'Chop the veg', 'Split everything across five boxes; dressing on the side'] },
+    { id: 'r3', title: 'Protein pancakes', note: 'Sunday stack, weekday macros', img: P.pancakes, mins: 15, serves: 2, p: 30, c: 42, f: 9, tag: 'Breakfast',
+      ingredients: [[2, '', 'bananas'], [4, '', 'eggs'], [60, 'g', 'oats'], [1, 'scoop', 'protein powder'], [2, 'tsp', 'maple syrup']],
+      method: ['Blend everything except the syrup', 'Cook small pancakes in a non-stick pan, 1 to 2 minutes a side', 'Stack them high and add the syrup'] },
+    { id: 'r4', title: '15-minute chicken stir-fry', note: 'Faster than the takeaway arrives', img: P.stirfry, mins: 15, serves: 2, p: 40, c: 45, f: 11, tag: 'Dinner',
+      ingredients: [[300, 'g', 'chicken breast'], [250, 'g', 'straight-to-wok noodles'], [1, '', 'stir-fry veg pack'], [2, 'tbsp', 'soy sauce'], [1, 'tbsp', 'oil']],
+      method: ['Slice the chicken thinly and fry in the oil until golden', 'Add the veg for 3 minutes', 'Add the noodles and soy, toss for 2 minutes'] },
+    { id: 'r5', title: 'Salmon and egg power bowl', note: 'The one that keeps you full till tea', img: P.salmonbowl, mins: 20, serves: 1, p: 38, c: 35, f: 29, tag: 'Lunch',
+      ingredients: [[120, 'g', 'salmon fillet'], [1, '', 'egg'], [75, 'g', 'cooked quinoa'], [1, 'handful', 'spinach'], [0.5, '', 'avocado']],
+      method: ['Bake the salmon at 200°C for 12 minutes', 'Boil the egg for 7 minutes', 'Build the bowl and season well'] },
+    { id: 'r6', title: 'Avocado and egg on toast', note: 'Classic for a reason', img: P.avotoast, mins: 10, serves: 1, p: 20, c: 34, f: 23, tag: 'Breakfast',
+      ingredients: [[2, 'slices', 'wholemeal bread'], [0.5, '', 'avocado'], [2, '', 'eggs'], [1, 'pinch', 'chilli flakes']],
+      method: ['Toast the bread', 'Mash the avocado with salt and pepper', 'Top with soft-boiled eggs and chilli'] },
+    { id: 'r7', title: 'Salad jars for the week', note: 'Dressing at the bottom, no soggy leaves', img: P.jars, mins: 30, serves: 4, p: 28, c: 38, f: 13, tag: 'Meal prep',
+      ingredients: [[400, 'g', 'cooked chicken or tofu'], [200, 'g', 'cooked pasta'], [1, '', 'cucumber'], [200, 'g', 'cherry tomatoes'], [4, 'tbsp', 'dressing']],
+      method: ['Dressing in the bottom of each jar', 'Then the hard veg, then pasta and protein', 'Leaves on top. Shake into a bowl to eat'] },
+    { id: 'r8', title: 'Chickpea and veg bowl', note: 'Plant-based, still plenty of fuel', img: P.chickpea, mins: 20, serves: 2, p: 18, c: 58, f: 17, tag: 'Lunch',
+      ingredients: [[400, 'g', 'tin of chickpeas'], [150, 'g', 'cooked rice'], [1, '', 'avocado'], [2, '', 'carrots'], [1, 'handful', 'green beans']],
+      method: ['Roast the chickpeas with paprika for 20 minutes', 'Steam the beans, grate the carrot', 'Build the bowls over warm rice'] }
+  ].map((x) => Object.assign({ type: 'recipes', kcal: x.p * 4 + x.c * 4 + x.f * 9 }, x));
+
+  const JOKES = [
+    ['Why did the dumbbell get a promotion?', 'It always pulled its weight.'],
+    ['Why do I bring a pencil to leg day?', 'In case I need to draw a squat.'],
+    ['What do you call a gym dad who never skips a set?', 'Reliable. Unlike the vending machine.'],
+    ['Why did the treadmill break up with me?', 'It said we were going nowhere.']
+  ];
+
+  const defaultThreads = [
+    { id: 't1', who: 'Sample user', q: 'I am scared to go on the machines. Where do I start?', a: 'Everyone starts somewhere. Pick one machine, read the picture on it, and ask me or staff if it looks confusing.', likes: 48 },
+    { id: 't2', who: 'Sample user', q: 'How often should a beginner train?', a: 'Three days a week is plenty to begin with. Rest days do the growing.', likes: 31 },
+    { id: 't3', who: 'Sample user', q: 'What can I eat before an early session?', a: '', likes: 6 }
+  ];
+  const defaultQueue = [
+    { id: 'f1', who: 'Sample user', reason: 'Spam link', text: 'Buy now at cheap-protein-deals dot com' },
+    { id: 'f2', who: 'Sample user', reason: 'Asks for personal contact', text: 'You seem nice, whatsapp me and we can chat privately' }
+  ];
+  const typeLabel = { exercises: 'Exercise', workouts: 'Workout', recipes: 'Recipe' };
+  const segDefs = [['exercises', 'Exercises'], ['workouts', 'Workouts'], ['recipes', 'Recipes']];
+  const tabDefs = [
+    { id: 'home', label: 'Home', d: 'M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z' },
+    { id: 'library', label: 'Library', d: 'M4 19V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zm0 0a2 2 0 0 0 2 2h13' },
+    { id: 'forum', label: 'Ask Jim', d: 'M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z' },
+    { id: 'studio', label: "Jim's corner", d: 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z' }
+  ];
+
+  // ---------- state ----------
+  let state = {
+    gate: true, dob: '2001-05-14', tooYoung: false,
+    tab: 'home', seg: 'exercises', sel: null, from: null, saved: {}, query: '',
+    servings: {}, session: null, joke: new Date().getDate() % JOKES.length, jokeOpen: false,
+    ask: '', notice: '', threads: null, queue: null, helpful: {},
+    studioSeg: 'post', postType: 'exercises', postTitle: '', postLink: '',
+    extra: [], toast: ''
+  };
+  let lastView = '';
+  const set = (o) => { state = Object.assign({}, state, o); render(); };
+  let toastTimer;
+  const flash = (msg) => { set({ toast: msg }); clearTimeout(toastTimer); toastTimer = setTimeout(() => set({ toast: '' }), 2600); };
+
+  // ---------- helpers ----------
+  const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  let handlers = [];
+  const on = (fn) => { handlers.push(fn); return handlers.length - 1; };
+  const click = (fn) => `data-click="${on(fn)}"`;
+  const input = (fn) => `data-input="${on(fn)}"`;
+  const all = () => EXERCISES.concat(WORKOUTS, RECIPES, state.extra);
+  const byId = (id) => all().find((x) => x.id === id);
+  const open = (id) => { const x = byId(id); set({ tab: 'library', seg: x ? x.type : state.seg, sel: id, from: null, query: '' }); };
+  const photo = (item, w, extraClass = '', h = '') =>
+    `<div class="photo ${extraClass}" style="${h}">${item.img ? `<img src="${IMG(item.img, w)}" alt="" loading="lazy" onerror="this.remove()">` : `<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:700 40px 'Space Grotesk',sans-serif;background:var(--surface2);color:var(--electric)">${esc(item.title.charAt(0))}</div>`}</div>`;
+  // Grams/ml round to the nearest 5; whole items and spoons round to the nearest half.
+  const fmtQty = (n, unit) => {
+    if (unit === 'g' || unit === 'ml') return String(Math.max(5, Math.round(n / 5) * 5));
+    const r = Math.max(0.5, Math.round(n * 2) / 2);
+    const whole = Math.floor(r);
+    return (whole ? String(whole) : '') + (r % 1 ? '½' : '');
+  };
+  const metaChips = (x, dark) => {
+    const c = dark ? 'chip dark' : 'chip';
+    if (x.type === 'recipes') return `<span class="${c}">🔥 ${x.kcal} kcal</span><span class="${c}">💪 ${x.p}g protein</span>`;
+    if (x.type === 'workouts') return `<span class="${c}">⏱ ${x.mins} min</span><span class="${c}">${esc(x.level)}</span>`;
+    if (x.type === 'exercises' && x.muscle) return `<span class="${c}">${esc(x.muscle)}</span><span class="${c}">${esc(x.level)}</span>`;
+    return `<span class="${c}">New</span>`;
+  };
+  const tile = (x) => `
+<button class="tile" ${click(() => open(x.id))}>
+<div style="position:relative">${photo(x, 500)}${state.saved[x.id] ? '<span class="heart" aria-label="Saved">❤️</span>' : ''}</div>
+<div class="body"><span class="t">${esc(x.title)}</span><span class="chips">${metaChips(x)}</span></div>
+</button>`;
+
+  // Forum scan (simulated)
+  const scan = (text) => {
+    const t = text.toLowerCase();
+    if (/(whatsapp|snapchat|snap me|dm me|message me|text me|private)/.test(t)) return 'Asks for personal contact';
+    if (/(http|www\.|buy now|discount)/.test(t)) return 'Spam link';
+    if (/(stupid|idiot|hate you|shut up)/.test(t)) return 'Abusive language';
+    if (/(hurt myself|kill myself|end it all)/.test(t)) return 'Possible self-harm';
+    return '';
+  };
+  const ageFrom = (dob) => {
+    const d = new Date(dob);
+    if (isNaN(d)) return 0;
+    const n = new Date();
+    let a = n.getFullYear() - d.getFullYear();
+    const m = n.getMonth() - d.getMonth();
+    if (m < 0 || (m === 0 && n.getDate() < d.getDate())) a--;
+    return a;
+  };
+
+  // ---------- views ----------
+  function gateView(s) {
+    return `
+<div style="min-height:100vh;display:flex;flex-direction:column">
+<div class="narrow-only photo" style="aspect-ratio:1138/1306;max-height:62vh;background:var(--brand)">
+<img src="${JIM.portrait}" alt="Jim, the Gym Dad" style="object-position:center top">
+</div>
+<div class="wide-only photo" style="aspect-ratio:2033/773;max-height:440px;background:var(--brand)">
+<img src="${JIM.bannerGD}" alt="Jim, the Gym Dad" style="object-position:right center">
+<div style="position:absolute;left:6%;top:50%;transform:translateY(-10%);z-index:1;color:#fff;max-width:44%;flex-direction:column;gap:8px;display:flex">
+<div class="disp" style="font-size:52px;line-height:1">Gym Dad</div>
+<div style="font-size:18px;line-height:1.4;opacity:.95">Gym, comedy and help. From Jim.</div>
+</div>
+</div>
+<div style="max-width:420px;width:100%;margin:0 auto;padding:24px 24px 32px;display:flex;flex-direction:column;gap:18px">
+<div class="narrow-only" style="flex-direction:column;gap:4px"><div class="disp glow" style="font-size:42px;line-height:1">Gym Dad</div><div style="font:600 15px Inter,sans-serif;color:var(--ink2)">Gym, comedy and help. From Jim.</div></div>
+<p style="margin:0;font-size:17px;line-height:1.5;color:var(--ink2)">Jim's workouts, machine how-tos and meal prep. No pressure, no jargon. Ask him anything.</p>
+<div class="card" style="padding:18px;display:flex;flex-direction:column;gap:10px">
+<label for="dob" style="font-weight:600;font-size:15px">Date of birth</label>
+<input id="dob" class="field" type="date" value="${esc(s.dob)}" ${input((e) => set({ dob: e.target.value, tooYoung: false }))}>
+<div style="font-size:14px;line-height:1.45;color:var(--ink2)">You need to be 16 or over to join. We only use this to check your age.</div>
+</div>
+${s.tooYoung ? `<div role="alert" style="background:var(--bad-bg);color:var(--bad);border-radius:12px;padding:14px;font-size:15px;line-height:1.45">Sorry, Gym Dad is for people aged 16 and over. Jim's videos are still on TikTok and Instagram.</div>` : ''}
+<button class="btn" ${click(() => ageFrom(s.dob) >= 16 ? set({ gate: false, tooYoung: false }) : set({ tooYoung: true }))} style="background:${ACCENT};color:var(--on-electric)">Let's go</button>
+<div class="note">Prototype note: this is the simple date-of-birth check agreed for version 1. Stronger checks can come later.</div>
+</div>
+</div>`;
+  }
+
+  function homeView(s, threads) {
+    const pick = WORKOUTS[new Date().getDay() % WORKOUTS.length];
+    const joke = JOKES[s.joke];
+    const savedItems = all().filter((x) => s.saved[x.id]);
+    const answered = threads.find((t) => t.a);
+    const hour = new Date().getHours();
+    const hello = hour < 12 ? 'Morning' : hour < 18 ? 'Afternoon' : 'Evening';
+    return `
+<div class="view">
+<div style="display:flex;flex-direction:column;gap:10px">
+<div style="display:flex;align-items:center;gap:10px">${avatar(40)}<div style="font:600 15px/1.35 Inter,sans-serif;color:var(--ink2)">${hello}! Ready when you are.</div></div>
+<h1 style="margin:0;border-radius:20px;overflow:hidden;line-height:0;background:var(--brand)"><img src="${JIM.wordmark}" alt="Gym Dad" style="width:100%;height:auto;aspect-ratio:2034/773;display:block"></h1>
+</div>
+
+<button ${click(() => open(pick.id))} style="padding:0;border:0;background:none;text-align:left;cursor:pointer;border-radius:22px;overflow:hidden;display:block">
+<div class="photo shade" style="height:250px;border-radius:22px">
+<img src="${IMG(pick.img, 1000)}" alt="" onerror="this.remove()">
+<div style="position:absolute;left:18px;right:18px;bottom:16px;z-index:1;color:#fff;display:flex;flex-direction:column;gap:8px">
+<span class="chip dark" style="align-self:flex-start">⭐ Today's pick</span>
+<span class="disp" style="font-size:24px;line-height:1.15">${esc(pick.title)}</span>
+<span class="chips">${metaChips(pick, true)}<span class="chip dark">${pick.moves.length} moves</span></span>
+</div>
+</div>
+</button>
+
+<div class="card" style="padding:16px 18px;display:flex;flex-direction:column;gap:10px;background:var(--surface);border-color:rgba(255,212,0,.35)">
+<div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><span style="font:700 13px Inter,sans-serif;color:var(--yellow);letter-spacing:.04em;text-transform:uppercase">Dad joke of the day</span><img src="${JIM.logo}" alt="" style="width:56px;height:56px;border-radius:999px;object-fit:cover;background:#fff;border:2px solid var(--yellow)"></div>
+<div style="font:700 17px/1.4 Inter,sans-serif">${esc(joke[0])}</div>
+${s.jokeOpen ? `<div style="font-size:16px;line-height:1.45;animation:fade .3s ease">${esc(joke[1])}</div>
+<button class="link" style="align-self:flex-start;padding:0;color:var(--yellow)" ${click(() => set({ joke: (s.joke + 1) % JOKES.length, jokeOpen: false }))}>Another one ›</button>`
+      : `<button class="pill" style="align-self:flex-start;border-color:var(--yellow);color:var(--yellow)" ${click(() => set({ jokeOpen: true }))}>Tell me</button>`}
+</div>
+
+${savedItems.length ? `
+<div style="display:flex;flex-direction:column;gap:10px">
+<div class="sechead"><h2>Your saved</h2><span class="note">${savedItems.length} saved</span></div>
+<div class="hscroll">${savedItems.map(tile).join('')}</div>
+</div>` : ''}
+
+<div style="display:flex;flex-direction:column;gap:10px">
+<div class="sechead"><h2>Meal prep this week</h2><button class="link" ${click(() => set({ tab: 'library', seg: 'recipes', sel: null, query: '' }))}>See all</button></div>
+<div class="hscroll">${RECIPES.slice(0, 6).map(tile).join('')}</div>
+</div>
+
+<div style="display:flex;flex-direction:column;gap:10px">
+<div class="sechead"><h2>Machine how-tos</h2><button class="link" ${click(() => set({ tab: 'library', seg: 'exercises', sel: null, query: '' }))}>See all</button></div>
+<div class="hscroll">${EXERCISES.map(tile).join('')}</div>
+</div>
+
+${answered ? `
+<div style="background:var(--sky);border-radius:18px;padding:16px 18px;display:flex;flex-direction:column;gap:8px">
+<div style="font:700 13px Inter,sans-serif;color:var(--info);letter-spacing:.04em;text-transform:uppercase">Latest from Ask Jim</div>
+<div style="font:700 16px/1.35 Inter,sans-serif;color:var(--info)">${esc(answered.q)}</div>
+<div style="display:flex;gap:10px;align-items:flex-start">${avatar(36)}<div style="font-size:15px;line-height:1.45;color:var(--info);background:var(--surface);border-radius:4px 14px 14px 14px;padding:10px 12px"><strong>Jim:</strong> ${esc(answered.a)}</div></div>
+<button ${click(() => set({ tab: 'forum' }))} style="align-self:flex-start;min-height:44px;margin-top:4px;padding:0 18px;border-radius:999px;border:0;background:var(--electric);color:var(--on-electric);font:700 15px Inter,sans-serif;cursor:pointer">Ask your own question</button>
+</div>` : ''}
+
+<div style="background:#0E0E10;color:#fff;border-radius:20px;padding:20px;display:flex;flex-direction:column;gap:14px">
+<div style="display:flex;flex-direction:column;gap:4px">
+<div style="font:700 13px Inter,sans-serif;color:var(--yellow);letter-spacing:.06em;text-transform:uppercase">Meet Jim</div>
+<div class="disp" style="font-size:22px;line-height:1.2">Gym. Comedy. Help.</div>
+<div style="font-size:15px;line-height:1.5;color:#E3E6EF">The dad who has helped half the gym use the machines, and fixed the ones that were broken. New clips most days.</div>
+</div>
+<img src="${JIM.poster}" alt="Gym Dad Jim poster: gym, comedy, help. Follow @gymdad_jim" loading="lazy" style="width:100%;max-width:420px;align-self:center;height:auto;aspect-ratio:1086/1448;border-radius:14px;display:block;background:#222">
+<div style="display:flex;gap:10px;flex-wrap:wrap">
+<a href="https://www.tiktok.com/@gymdad_jim" target="_blank" rel="noopener" style="min-height:44px;display:inline-flex;align-items:center;padding:0 18px;border-radius:999px;background:var(--yellow);color:#0E0E10;font-weight:700;text-decoration:none">Jim on TikTok</a>
+<a href="https://www.instagram.com/gymdad_jim/" target="_blank" rel="noopener" style="min-height:44px;display:inline-flex;align-items:center;padding:0 18px;border-radius:999px;background:#fff;color:#0E0E10;font-weight:700;text-decoration:none">Jim on Instagram</a>
+</div>
+</div>
+
+<div class="note">All workouts, recipes, macros and photos in this prototype are sample content (photos from Unsplash), not Jim's real advice.</div>
+</div>`;
+  }
+
+  function libListView(s) {
+    const q = s.query.trim().toLowerCase();
+    const items = all().filter((x) => x.type === s.seg && (!q || (x.title + ' ' + x.note + ' ' + (x.tag || '') + ' ' + (x.muscle || '')).toLowerCase().includes(q)));
+    return `
+<div class="view">
+<h1 class="disp glow" style="margin:0;font-size:32px;line-height:1.1">Jim's library</h1>
+<input id="search" class="field" type="search" placeholder="Search ${s.seg}…" value="${esc(s.query)}" ${input((e) => set({ query: e.target.value }))} aria-label="Search the library">
+<div style="display:flex;gap:8px;flex-wrap:wrap">
+${segDefs.map((g) => `<button class="pill ${s.seg === g[0] ? 'on' : ''}" ${click(() => set({ seg: g[0], sel: null, query: '' }))}>${g[1]}</button>`).join('')}
+</div>
+${items.length ? `<div class="grid">${items.map(tile).join('')}</div>` : `<div class="card" style="padding:24px;text-align:center;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:12px"><img src="${JIM.logo}" alt="" style="width:96px;height:96px;border-radius:999px;object-fit:cover"><div>Nothing matches “${esc(s.query)}”. Try another word, or ask Jim.</div></div>`}
+<div class="note">Sample content and stock photos. Jim's real clips and recipes replace these.</div>
+</div>`;
+  }
+
+  function macroRing(x) {
+    const r = 46, C = 2 * Math.PI * r;
+    const parts = [['p', x.p * 4, 'var(--p)'], ['c', x.c * 4, 'var(--c)'], ['f', x.f * 9, 'var(--f)']];
+    const total = parts.reduce((a, b) => a + b[1], 0);
+    let off = 0;
+    const segs = parts.map(([, v, col]) => {
+      const len = (v / total) * C;
+      const el = `<circle cx="60" cy="60" r="${r}" fill="none" stroke="${col}" stroke-width="14" stroke-dasharray="${len} ${C - len}" stroke-dashoffset="${-off}" transform="rotate(-90 60 60)"/>`;
+      off += len;
+      return el;
+    }).join('');
+    return `<svg viewBox="0 0 120 120" width="132" height="132" role="img" aria-label="${x.kcal} calories per serving">${segs}
+<text x="60" y="58" text-anchor="middle" style="font:700 24px 'Space Grotesk',sans-serif" fill="#F3F5F9">${x.kcal}</text>
+<text x="60" y="76" text-anchor="middle" style="font:600 11px Inter,sans-serif" fill="#8E96A8">kcal</text></svg>`;
+  }
+
+  function recipeBody(s, x) {
+    const serv = s.servings[x.id] || x.serves;
+    const k = serv / x.serves;
+    const rows = [['Protein', x.p, x.p * 4, 'var(--p)'], ['Carbs', x.c, x.c * 4, 'var(--c)'], ['Fat', x.f, x.f * 9, 'var(--f)']];
+    const setServ = (n) => set({ servings: Object.assign({}, s.servings, { [x.id]: Math.min(12, Math.max(1, n)) }) });
+    return `
+<div class="card" style="padding:18px;display:flex;flex-direction:column;gap:14px">
+<div class="sechead"><h2>Macros per serving</h2><span class="note">sample numbers</span></div>
+<div style="display:flex;gap:18px;align-items:center;flex-wrap:wrap">
+${macroRing(x)}
+<div style="flex:1;min-width:170px;display:flex;flex-direction:column;gap:12px">
+${rows.map(([n, g, kc, col]) => `
+<div>
+<div style="display:flex;justify-content:space-between;font-size:14px;margin-bottom:5px"><span style="font-weight:600"><span aria-hidden="true" style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${col};margin-right:6px"></span>${n}</span><span><strong>${g}g</strong> <span style="color:var(--muted)">· ${Math.round((kc / x.kcal) * 100)}%</span></span></div>
+<div class="bar"><span style="width:${Math.round((kc / x.kcal) * 100)}%;background:${col}"></span></div>
+</div>`).join('')}
+</div>
+</div>
+</div>
+
+<div class="card" style="padding:18px;display:flex;flex-direction:column;gap:12px">
+<div class="sechead"><h2>Ingredients</h2>
+<div style="display:flex;align-items:center;gap:8px">
+<button class="setdot" aria-label="Fewer servings" ${click(() => setServ(serv - 1))}>−</button>
+<span style="font:700 15px Inter,sans-serif;min-width:78px;text-align:center">${serv} serving${serv > 1 ? 's' : ''}</span>
+<button class="setdot" aria-label="More servings" ${click(() => setServ(serv + 1))}>+</button>
+</div></div>
+${x.ingredients ? `<ul style="margin:0;padding:0;list-style:none;display:flex;flex-direction:column">
+${x.ingredients.map(([q, u, n]) => `<li style="display:flex;gap:12px;padding:10px 0;border-top:1px solid #262A35;font-size:15px"><strong style="min-width:76px">${fmtQty(q * k, u)}${u === 'g' || u === 'ml' ? u : (u ? ' ' + u : '')}</strong><span>${esc(n)}</span></li>`).join('')}
+</ul>` : '<div class="note">Jim adds the ingredients here.</div>'}
+<div class="note">Batch of ${serv}: about ${x.kcal * serv} kcal and ${x.p * serv}g protein in total.</div>
+</div>
+
+<div class="card" style="padding:18px;display:flex;flex-direction:column;gap:10px">
+<h2 class="disp" style="margin:0;font-size:19px">Method</h2>
+${(x.method || x.lines || []).map((t, i) => `<div style="display:flex;gap:12px;align-items:flex-start;font-size:15px;line-height:1.45"><span style="flex:none;width:28px;height:28px;border-radius:999px;background:var(--electric);color:var(--on-electric);display:flex;align-items:center;justify-content:center;font:700 13px Inter,sans-serif">${i + 1}</span><span style="padding-top:3px">${esc(t)}</span></div>`).join('')}
+</div>`;
+  }
+
+  function workoutBody(s, x) {
+    const sess = s.session && s.session.wid === x.id ? s.session : null;
+    const total = x.moves.reduce((a, m) => a + m.sets, 0);
+    const done = sess ? Object.values(sess.done).filter(Boolean).length : 0;
+    const pct = Math.round((done / total) * 100);
+    const toggle = (key) => {
+      const d = Object.assign({}, sess.done, { [key]: !sess.done[key] });
+      set({ session: { wid: x.id, done: d } });
+    };
+    return `
+<div style="background:var(--sky);border-radius:18px;padding:14px 16px;display:flex;gap:12px;align-items:flex-start">
+${avatar(44)}
+<div style="font-size:15px;line-height:1.45;color:var(--info)"><strong>Jim's tip:</strong> ${esc(x.tip)}</div>
+</div>
+
+${sess ? `
+<div class="card" style="padding:16px;display:flex;flex-direction:column;gap:8px">
+<div style="display:flex;justify-content:space-between;font:700 15px Inter,sans-serif"><span>${done === total ? '🎉 All done!' : 'In progress'}</span><span>${done}/${total} sets</span></div>
+<div class="bar"><span style="width:${pct}%;background:${ACCENT}"></span></div>
+</div>` : ''}
+${sess && done === total ? `
+<div style="background:var(--surface);border:1px solid rgba(31,200,255,.4);box-shadow:0 0 36px rgba(31,200,255,.12);color:var(--ink);border-radius:20px;padding:18px;display:flex;gap:16px;align-items:center">
+<img src="${JIM.logo}" alt="" style="flex:none;width:84px;height:84px;border-radius:999px;object-fit:cover;background:#fff;border:3px solid var(--ring)">
+<div style="display:flex;flex-direction:column;gap:4px"><div class="disp glow" style="font-size:24px;line-height:1.15">Workout done!</div><div style="font-size:15px;line-height:1.45">Jim's proud of you. Now go and have a proper breakfast.</div></div>
+</div>` : ''}
+
+<div style="display:flex;flex-direction:column;gap:10px">
+<h2 class="disp" style="margin:0;font-size:19px">The plan</h2>
+${x.moves.map((m, mi) => {
+      const ex = byId(m.ex);
+      return `
+<div class="card" style="padding:12px;display:flex;flex-direction:column;gap:10px">
+<button ${click(() => set({ sel: ex.id, from: x.id }))} style="display:flex;gap:12px;align-items:center;border:0;background:none;padding:0;text-align:left;cursor:pointer">
+${photo(ex, 200, '', 'flex:none;width:64px;height:64px;border-radius:12px')}
+<span style="flex:1;display:flex;flex-direction:column;gap:3px"><span style="font:700 16px Inter,sans-serif">${esc(ex.title)}</span><span style="font-size:14px;color:var(--muted)">${m.sets} sets × ${esc(m.reps)}</span></span>
+<span aria-hidden="true" style="font-size:22px;color:var(--blue)">›</span>
+</button>
+${sess ? `<div style="display:flex;gap:8px;flex-wrap:wrap">${Array.from({ length: m.sets }, (_, i) => { const key = mi + '-' + i; return `<button class="setdot ${sess.done[key] ? 'done' : ''}" aria-pressed="${!!sess.done[key]}" aria-label="Set ${i + 1} of ${ex.title}" ${click(() => toggle(key))}>${sess.done[key] ? '✓' : i + 1}</button>`; }).join('')}</div>` : ''}
+</div>`;
+    }).join('')}
+</div>
+${sess
+      ? `<button class="btn ghost" ${click(() => set({ session: null }))}>End workout</button>`
+      : `<button class="btn" style="background:${ACCENT};color:var(--on-electric)" ${click(() => set({ session: { wid: x.id, done: {} } }))}>Start workout</button>`}
+<div class="note">Preview only: ticking off sets isn't saved. Tracking is planned for a later version.</div>`;
+  }
+
+  function exerciseBody(x) {
+    return `
+<div class="photo" style="border-radius:18px;height:220px;background:var(--brand)">
+<img src="${JIM.bannerGD}" alt="" style="object-position:right center">
+<div style="position:absolute;inset:0;background:rgba(18,23,43,.35);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#fff;font:600 14px/1.45 Inter,sans-serif;text-align:center;padding:16px">
+<span aria-hidden="true" style="width:64px;height:64px;border-radius:999px;background:rgba(255,255,255,.95);color:var(--brand);display:flex;align-items:center;justify-content:center;font-size:24px;padding-left:4px">▶</span>
+Jim's clip appears here<br>(TikTok embed or upload)
+</div>
+</div>
+<div class="card" style="padding:18px;display:flex;flex-direction:column;gap:10px">
+<h2 class="disp" style="margin:0;font-size:19px">How to (sample)</h2>
+${(x.lines || []).map((t, i) => `<div style="display:flex;gap:12px;align-items:flex-start;font-size:15px;line-height:1.45"><span style="flex:none;width:28px;height:28px;border-radius:999px;background:var(--electric);color:var(--on-electric);display:flex;align-items:center;justify-content:center;font:700 13px Inter,sans-serif">${i + 1}</span><span style="padding-top:3px">${esc(t)}</span></div>`).join('')}
+</div>`;
+  }
+
+  function detailView(s, x) {
+    const saved = !!s.saved[x.id];
+    const back = () => set({ sel: s.from || null, from: null });
+    const sub = x.type === 'recipes' ? `<span class="chip dark">⏱ ${x.mins} min</span><span class="chip dark">${esc(x.tag)}</span>` : (x.type === 'exercises' && x.mins ? `<span class="chip dark">⏱ ${x.mins} min read</span>` : '');
+    const body = x.type === 'recipes' && x.p ? recipeBody(s, x) : (x.type === 'workouts' && x.moves ? workoutBody(s, x) : exerciseBody(x));
+    return `
+<div class="view">
+<div style="position:relative">
+${photo(x, 1100, 'shade', 'height:280px;border-radius:22px')}
+<button ${click(back)} aria-label="Back" style="position:absolute;top:12px;left:12px;z-index:2;min-height:44px;padding:0 14px;border-radius:999px;border:0;background:rgba(7,8,11,.78);color:#fff;font:600 15px Inter,sans-serif;cursor:pointer">‹ Back</button>
+<button ${click(() => { set({ saved: Object.assign({}, s.saved, { [x.id]: !saved }) }); if (!saved) flash('Saved to your list'); })} aria-pressed="${saved}" aria-label="${saved ? 'Remove from saved' : 'Save for later'}" style="position:absolute;top:12px;right:12px;z-index:2;width:44px;height:44px;border-radius:999px;border:0;background:rgba(7,8,11,.78);color:#fff;font-size:20px;cursor:pointer">${saved ? '❤️' : '🤍'}</button>
+<div style="position:absolute;left:18px;right:18px;bottom:16px;z-index:1;color:#fff;display:flex;flex-direction:column;gap:6px">
+<span style="font:700 12px Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;opacity:.9">${typeLabel[x.type]}</span>
+<h1 class="disp" style="margin:0;font-size:28px;line-height:1.15">${esc(x.title)}</h1>
+<span style="font-size:15px;line-height:1.4;opacity:.95">${esc(x.note)}</span>
+<span class="chips">${metaChips(x, true)}${sub}</span>
+</div>
+</div>
+${body}
+</div>`;
+  }
+
+  function forumView(s, threads, queue) {
+    const submit = () => {
+      const text = s.ask.trim();
+      if (!text) { set({ notice: 'Type a question first.' }); return; }
+      const reason = scan(text);
+      if (reason) set({ queue: [{ id: 'q' + Date.now(), who: 'You', reason, text }].concat(queue), ask: '', notice: 'Thanks. Your post is being checked by a moderator before it appears.' });
+      else set({ threads: [{ id: 'n' + Date.now(), who: 'You', q: text, a: '', likes: 0 }].concat(threads), ask: '', notice: 'Posted. Jim will answer when he can.' });
+    };
+    return `
+<div class="view">
+<div style="background:var(--surface);border:1px solid rgba(31,200,255,.4);box-shadow:0 0 36px rgba(31,200,255,.12);color:var(--ink);border-radius:20px;padding:18px;display:flex;gap:14px;align-items:center">
+${avatar(72)}
+<div style="display:flex;flex-direction:column;gap:4px"><h1 class="disp glow" style="margin:0;font-size:30px;line-height:1.1">Ask Jim</h1><div style="font-size:15px;line-height:1.4">No question is too basic. I answer in public, so everyone learns.</div></div>
+</div>
+<div style="background:var(--sky);color:var(--info);border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.45">Public threads only. No private messages. Every post is checked automatically, then a moderator reviews anything flagged.</div>
+<div class="card" style="padding:14px;display:flex;flex-direction:column;gap:10px">
+<label for="ask" style="font:600 15px Inter,sans-serif">Your question</label>
+<textarea id="ask" class="field" rows="3" ${input((e) => set({ ask: e.target.value }))} placeholder="e.g. How do I set up the leg press?" style="padding:10px 14px;resize:vertical">${esc(s.ask)}</textarea>
+<button class="btn" ${click(submit)} style="background:${ACCENT};color:var(--on-electric)">Post question</button>
+<div class="note">Try writing "message me on whatsapp" to see a post get held for review.</div>
+</div>
+${s.notice ? `<div role="status" style="background:var(--warn-bg);color:var(--yellow);border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.45">${esc(s.notice)}</div>` : ''}
+<div style="display:flex;flex-direction:column;gap:10px">
+${threads.map((t) => {
+      const mine = !!s.helpful[t.id];
+      return `
+<div class="card" style="padding:14px;display:flex;flex-direction:column;gap:8px">
+<div style="font:600 13px Inter,sans-serif;color:var(--muted)">${esc(t.who)}</div>
+<div style="font:700 16px/1.35 Inter,sans-serif">${esc(t.q)}</div>
+${t.a ? `<div style="border-radius:12px;padding:12px;font-size:15px;line-height:1.45;display:flex;gap:10px;align-items:flex-start;background:var(--surface2)">${avatar(32)}<span><strong>Jim:</strong> ${esc(t.a)}</span></div>` : ''}
+<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+<span style="font:700 12px Inter,sans-serif;border-radius:999px;padding:4px 10px;background:${t.a ? 'var(--sky)' : 'var(--warn-bg)'};color:${t.a ? 'var(--info)' : 'var(--yellow)'}">${t.a ? 'Answered by Jim' : 'Waiting for Jim'}</span>
+<button class="pill ${mine ? 'on' : ''}" style="min-height:40px;padding:0 14px;font-size:13px" aria-pressed="${mine}" ${click(() => set({ helpful: Object.assign({}, s.helpful, { [t.id]: !mine }) }))}>👍 Helpful · ${(t.likes || 0) + (mine ? 1 : 0)}</button>
+</div>
+</div>`;
+    }).join('')}
+</div>
+</div>`;
+  }
+
+  function studioView(s, threads, queue) {
+    const submitPost = () => {
+      const title = s.postTitle.trim();
+      if (!title) { flash('Add a title first'); return; }
+      const item = { id: 'x' + Date.now(), type: s.postType, title, note: s.postLink ? 'Linked from TikTok' : 'Added by Jim', lines: ['Details to add'] };
+      set({ extra: s.extra.concat([item]), postTitle: '', postLink: '' });
+      flash('Posted to the library');
+    };
+    const studioSegs = [['post', 'Post something'], ['queue', 'Flag queue (' + queue.length + ')']];
+    return `
+<div class="view">
+<div style="display:flex;gap:14px;align-items:center">
+${avatar(56)}
+<div style="display:flex;flex-direction:column;gap:2px"><h1 class="disp glow" style="margin:0;font-size:30px;line-height:1.1">Jim's corner</h1><div style="font-size:14px;color:var(--muted);line-height:1.4">Signed in as Jim (preview). Normal users would not see this tab.</div></div>
+</div>
+<div style="display:flex;gap:8px;flex-wrap:wrap">
+${studioSegs.map((g) => `<button class="pill ${s.studioSeg === g[0] ? 'on' : ''}" ${click(() => set({ studioSeg: g[0] }))}>${g[1]}</button>`).join('')}
+</div>
+${s.studioSeg === 'post' ? `
+<div class="card" style="padding:16px;display:flex;flex-direction:column;gap:12px">
+<div class="disp glow" style="font-size:19px">Add something new</div>
+<div style="display:flex;gap:8px;flex-wrap:wrap">
+${segDefs.map((g) => `<button class="pill ${s.postType === g[0] ? 'on' : ''}" ${click(() => set({ postType: g[0] }))}>${g[1].replace(/s$/, '')}</button>`).join('')}
+</div>
+<label for="plink" style="font:600 15px Inter,sans-serif">Paste a TikTok link (optional)</label>
+<input id="plink" class="field" type="url" value="${esc(s.postLink)}" ${input((e) => set({ postLink: e.target.value }))} placeholder="https://www.tiktok.com/...">
+<label for="ptitle" style="font:600 15px Inter,sans-serif">Title</label>
+<input id="ptitle" class="field" type="text" value="${esc(s.postTitle)}" ${input((e) => set({ postTitle: e.target.value }))} placeholder="e.g. Cable machine: fixing a stuck pulley">
+<button class="btn" ${click(submitPost)} style="background:${ACCENT};color:var(--on-electric)">Post to the library</button>
+<div class="note">Whether TikTok lets the app pull in his videos automatically still needs checking. Links and embeds will work either way.</div>
+</div>` : `
+<div style="display:flex;flex-direction:column;gap:10px">
+<div style="font-size:14px;color:var(--muted);line-height:1.45">Posts the automatic scan flagged. A person makes the final call.</div>
+${queue.length === 0 ? `<div style="background:var(--surface);border:1px dashed #3A4050;border-radius:16px;padding:20px;text-align:center;font-size:15px;color:var(--muted)">Nothing waiting. All clear. ☕</div>` : ''}
+${queue.map((f) => `
+<div class="card" style="padding:14px;display:flex;flex-direction:column;gap:8px">
+<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap">
+<span style="font:600 13px Inter,sans-serif;color:var(--muted)">${esc(f.who)}</span>
+<span style="font:700 12px Inter,sans-serif;background:var(--bad-bg);color:var(--bad);border-radius:999px;padding:4px 10px">${esc(f.reason)}</span>
+</div>
+<div style="font-size:15px;line-height:1.45">"${esc(f.text)}"</div>
+<div style="display:flex;gap:8px;flex-wrap:wrap">
+<button ${click(() => set({ queue: queue.filter((x) => x.id !== f.id), threads: [{ id: 'a' + f.id, who: f.who, q: f.text, a: '', likes: 0 }].concat(threads) }))} style="min-height:44px;padding:0 18px;border-radius:999px;border:0;background:var(--electric);color:var(--on-electric);font:700 14px Inter,sans-serif;cursor:pointer">Approve</button>
+<button ${click(() => set({ queue: queue.filter((x) => x.id !== f.id) }))} style="min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--bad);background:transparent;color:var(--bad);font:700 14px Inter,sans-serif;cursor:pointer">Remove</button>
+</div>
+</div>`).join('')}
+<div class="note">The scan is simulated here with a few keywords. The real version would use an AI model on every post and comment.</div>
+</div>`}
+</div>`;
+  }
+
+  function appView(s) {
+    const threads = s.threads || defaultThreads;
+    const queue = s.queue || defaultQueue;
+    const selItem = s.sel ? byId(s.sel) : null;
+
+    let body = '';
+    if (s.tab === 'home') body = homeView(s, threads);
+    else if (s.tab === 'library') body = selItem ? detailView(s, selItem) : libListView(s);
+    else if (s.tab === 'forum') body = forumView(s, threads, queue);
+    else if (s.tab === 'studio') body = studioView(s, threads, queue);
+
+    return `
+<div class="shell">
+<main class="main"><div class="wrap">${body}</div></main>
+<nav class="nav" aria-label="Main">
+<div class="brandrow"><img src="${JIM.mark}" alt="" style="height:30px;width:auto;border-radius:8px">Gym Dad</div>
+${tabDefs.map((t) => `
+<button class="navbtn" ${click(() => set({ tab: t.id, sel: null, from: null }))} ${s.tab === t.id ? 'aria-current="page"' : ''} style="color:${s.tab === t.id ? 'var(--electric)' : 'var(--muted)'};background:${s.tab === t.id ? 'var(--electric-dim)' : 'transparent'}">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${t.d}"/></svg>
+<span>${t.label}</span>
+</button>`).join('')}
+</nav>
+</div>`;
+  }
+
+  // ---------- render loop ----------
+  const root = document.getElementById('app');
+
+  function render() {
+    const active = document.activeElement;
+    const focusId = active && active.id && root.contains(active) ? active.id : null;
+    let selStart = null, selEnd = null;
+    if (focusId) { try { selStart = active.selectionStart; selEnd = active.selectionEnd; } catch (_) {} }
+    // Keep horizontal carousels where the user left them.
+    const scrolls = [...root.querySelectorAll('.hscroll')].map((el) => el.scrollLeft);
+
+    handlers = [];
+    const s = state;
+    const viewKey = s.gate ? 'gate' : s.tab + '|' + (s.sel || '');
+    root.innerHTML = (s.gate ? gateView(s) : appView(s)) +
+      (s.toast ? `<div role="status" style="position:fixed;left:50%;bottom:100px;transform:translateX(-50%);background:var(--electric);color:var(--on-electric);border-radius:999px;padding:12px 20px;font:600 14px Inter,sans-serif;z-index:20;max-width:90%;text-align:center;animation:pop .25s ease">${esc(s.toast)}</div>` : '');
+
+    if (viewKey !== lastView) { window.scrollTo(0, 0); lastView = viewKey; }
+    else {
+      root.querySelectorAll('.hscroll').forEach((el, i) => { if (scrolls[i]) el.scrollLeft = scrolls[i]; });
+      // Only animate a view when it first appears, not on every state change.
+      root.querySelectorAll('.view').forEach((el) => { el.style.animation = 'none'; });
+    }
+
+    if (focusId) {
+      const el = document.getElementById(focusId);
+      if (el) {
+        el.focus();
+        if (selStart != null) { try { el.setSelectionRange(selStart, selEnd); } catch (_) {} }
+      }
+    }
+  }
+
+  root.addEventListener('click', (e) => {
+    const el = e.target.closest('[data-click]');
+    if (el && root.contains(el)) handlers[+el.dataset.click]?.(e);
+  });
+  root.addEventListener('input', (e) => {
+    const el = e.target.closest('[data-input]');
+    if (el) handlers[+el.dataset.input]?.(e);
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
