@@ -69,6 +69,10 @@ a{color:var(--electric)}a:hover{color:#7BE0FF}
 .glow,.sechead h2,h2.disp{color:var(--electric);text-shadow:var(--glow)}
 .tile .t{color:var(--ink)}
 .tile:hover .t{color:var(--electric)}
+#tiktok-layer{position:fixed;inset:0;z-index:30;background:var(--paper);overflow-y:auto;-webkit-overflow-scrolling:touch}
+#tiktok-layer[hidden]{display:none}
+#tt-slot .tiktok-embed{margin:0;width:100%;max-width:780px;min-width:288px;border:0}
+#tt-slot .tiktok-embed a{color:var(--electric);font-weight:700}
 .avatar{flex:none;border-radius:999px;object-fit:cover;border:2px solid var(--ring);background:var(--brand)}
 .wide-only{display:none}
 @media (min-width:700px){.wide-only{display:flex}.narrow-only{display:none}}
@@ -87,6 +91,23 @@ a{color:var(--electric)}a:hover{color:#7BE0FF}
 </head>
 <body>
 <div id="app"></div>
+
+<!-- TikTok feed view. Lives outside #app so re-renders never reload the embed. -->
+<div id="tiktok-layer" hidden role="dialog" aria-modal="true" aria-labelledby="tt-title">
+<div class="wrap view" style="padding-bottom:40px">
+<button id="tt-close" class="pill" style="align-self:flex-start">‹ Back</button>
+<div style="display:flex;gap:14px;align-items:center">
+<img class="avatar" src="assets/jim-avatar.jpg" alt="" width="64" height="64" style="width:64px;height:64px">
+<div style="display:flex;flex-direction:column;gap:2px">
+<h1 id="tt-title" class="disp glow" style="margin:0;font-size:30px;line-height:1.1">Latest on TikTok</h1>
+<div style="font-size:15px;color:var(--ink2)">@gymdad_jim · new clips most days</div>
+</div>
+</div>
+<div id="tt-slot" class="card" style="padding:10px;min-height:410px;display:flex;justify-content:center;align-items:flex-start;overflow:hidden"></div>
+<a class="btn" href="https://www.tiktok.com/@gymdad_jim" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;text-decoration:none;background:var(--electric);color:var(--on-electric)">Open Jim's TikTok</a>
+<div class="note">Shown with TikTok's own creator embed, so it updates by itself whenever Jim posts. Nothing is uploaded or copied into the app.</div>
+</div>
+</div>
 
 <script>
 (() => {
@@ -313,6 +334,12 @@ ${s.tooYoung ? `<div role="alert" style="background:var(--bad-bg);color:var(--ba
 <span class="chips">${metaChips(pick, true)}<span class="chip dark">${pick.moves.length} moves</span></span>
 </div>
 </div>
+</button>
+
+<button ${click(openTikTok)} class="card" style="padding:14px 16px;display:flex;align-items:center;gap:14px;text-align:left;cursor:pointer;border-color:rgba(31,200,255,.4);box-shadow:0 0 28px rgba(31,200,255,.10)">
+${avatar(52)}
+<span style="flex:1;display:flex;flex-direction:column;gap:2px"><span class="disp glow" style="font-size:18px">Latest on TikTok</span><span style="font-size:14px;color:var(--ink2);line-height:1.35">Jim's newest clips, straight from @gymdad_jim</span></span>
+<span aria-hidden="true" style="flex:none;width:44px;height:44px;border-radius:999px;background:var(--electric);color:var(--on-electric);display:flex;align-items:center;justify-content:center;font-size:16px;padding-left:3px;box-shadow:var(--glow)">▶</span>
 </button>
 
 <div class="card" style="padding:16px 18px;display:flex;flex-direction:column;gap:10px;background:var(--surface);border-color:rgba(255,212,0,.35)">
@@ -677,6 +704,32 @@ ${tabDefs.map((t) => `
   });
 
   render();
+
+  // ---------- TikTok feed (TikTok's official creator embed) ----------
+  function openTikTok() {
+    const layer = document.getElementById('tiktok-layer');
+    if (!layer.dataset.loaded) {
+      // Load TikTok's embed only the first time someone opens the feed.
+      document.getElementById('tt-slot').innerHTML =
+        '<blockquote class="tiktok-embed" cite="https://www.tiktok.com/@gymdad_jim" data-unique-id="gymdad_jim" data-embed-type="creator">' +
+        '<section><a target="_blank" rel="noopener" href="https://www.tiktok.com/@gymdad_jim?refer=creator_embed">@gymdad_jim on TikTok</a></section></blockquote>';
+      const sc = document.createElement('script');
+      sc.async = true;
+      sc.src = 'https://www.tiktok.com/embed.js';
+      document.body.appendChild(sc);
+      layer.dataset.loaded = '1';
+    }
+    layer.hidden = false;
+    document.body.style.overflow = 'hidden';
+    layer.scrollTop = 0;
+    document.getElementById('tt-close').focus();
+  }
+  function closeTikTok() {
+    document.getElementById('tiktok-layer').hidden = true;
+    document.body.style.overflow = '';
+  }
+  document.getElementById('tt-close').addEventListener('click', closeTikTok);
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !document.getElementById('tiktok-layer').hidden) closeTikTok(); });
 })();
 </script>
 </body>
