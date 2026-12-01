@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Gym Dad App: Requirements · Gym Dad</title>
+<meta name="description" content="Product requirements for Gym Dad, the companion app for Jim's beginner gym audience.">
+<meta name="theme-color" content="#07080B">
+<link rel="icon" type="image/png" href="../assets/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#07080B;--s1:#101219;--s2:#171A23;--line:#232735;--ink:#F3F5F9;--ink2:#C3C9D6;--muted:#8E96A8;--e:#1FC8FF;--on-e:#03111A;--y:#FFD400;--glow:0 0 22px rgba(31,200,255,.5)}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;line-height:1.65}
+a{color:var(--e)}a:hover{color:#7BE0FF}
+.nav{position:sticky;top:0;z-index:10;background:rgba(7,8,11,.78);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid rgba(255,255,255,.06)}
+.nav .in{max-width:1160px;margin:0 auto;padding:0 22px;height:64px;display:flex;align-items:center;justify-content:space-between;gap:14px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);font:700 19px 'Space Grotesk',sans-serif}
+.brand img{height:28px;border-radius:8px}
+.brand span small{font:600 13px Inter,sans-serif;color:var(--muted);margin-left:6px}
+.navlinks{display:flex;gap:10px}
+.navlinks a{text-decoration:none;font-weight:700;font-size:14px;padding:10px 16px;border-radius:999px;border:1px solid #3A4050;color:var(--ink)}
+.navlinks a.pri{background:var(--e);border-color:var(--e);color:var(--on-e);box-shadow:0 6px 24px rgba(31,200,255,.3)}
+header.hero{position:relative;overflow:hidden;border-bottom:1px solid var(--line)}
+header.hero::before{content:"";position:absolute;right:-200px;top:-260px;width:760px;height:760px;background:radial-gradient(closest-side,rgba(31,200,255,.22),transparent 70%)}
+header.hero .in{position:relative;max-width:1160px;margin:0 auto;padding:64px 22px 48px;display:grid;grid-template-columns:1fr auto;gap:30px;align-items:center}
+.eyebrow{font:700 12px Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--e)}
+h1{font:700 clamp(40px,6vw,72px)/1 'Space Grotesk',sans-serif;letter-spacing:-.04em;margin:14px 0 18px}
+h1 .glow{color:var(--e);text-shadow:var(--glow)}
+.meta{display:flex;flex-wrap:wrap;gap:10px}
+.meta span{font-size:14px;font-weight:600;color:var(--ink2);background:var(--s1);border:1px solid var(--line);padding:7px 12px;border-radius:999px}
+.hero img.av{width:132px;height:132px;border-radius:999px;border:3px solid var(--e);box-shadow:var(--glow)}
+.layout{max-width:1160px;margin:0 auto;padding:44px 22px 80px;display:grid;grid-template-columns:240px 1fr;gap:56px}
+aside nav{position:sticky;top:96px}
+aside .t{font:700 12px Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:12px}
+aside ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px;border-left:2px solid var(--line)}
+aside a{display:block;padding:7px 14px;margin-left:-2px;border-left:2px solid transparent;color:var(--ink2);text-decoration:none;font-size:14px;font-weight:600}
+aside a:hover,aside a.on{color:var(--e);border-left-color:var(--e)}
+article{min-width:0;max-width:780px}
+article h2{font:700 clamp(26px,3vw,34px)/1.15 'Space Grotesk',sans-serif;letter-spacing:-.02em;color:var(--e);text-shadow:0 0 18px rgba(31,200,255,.35);margin:56px 0 14px}
+article h2:first-child{margin-top:0}
+article p{color:var(--ink2);font-size:17px;margin:0 0 16px}
+article strong{color:var(--ink)}
+article ul,article ol{color:var(--ink2);font-size:17px;padding-left:22px;margin:0 0 18px}
+article li{margin:8px 0}
+article li::marker{color:var(--e)}
+code{font-size:.9em;background:var(--s2);border:1px solid var(--line);border-radius:6px;padding:1px 6px;color:var(--ink)}
+.tbl{overflow-x:auto;margin:20px 0 26px;border:1px solid var(--line);border-radius:16px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;background:var(--s2);color:var(--ink);font-weight:700;padding:13px 16px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:13px 16px;border-bottom:1px solid var(--line);color:var(--ink2);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td:first-child{color:var(--ink);font-weight:600}
+ul.tasks{list-style:none;padding:0;display:flex;flex-direction:column;gap:10px}
+ul.tasks li{display:flex;gap:14px;align-items:flex-start;margin:0;background:var(--s1);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.box{flex:none;width:22px;height:22px;margin-top:3px;border-radius:7px;border:2px solid var(--y)}
+.tick{flex:none;width:22px;height:22px;margin-top:3px;border-radius:7px;background:var(--e);color:var(--on-e);font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center}
+ul.tasks li.done span:last-child{text-decoration:line-through;opacity:.6}
+.callout{display:flex;gap:14px;align-items:flex-start;background:rgba(31,200,255,.08);border:1px solid rgba(31,200,255,.3);border-radius:16px;padding:16px 18px;color:var(--ink2);font-size:15px;margin-bottom:34px}
+footer{border-top:1px solid var(--line);padding:34px 22px 48px;text-align:center;color:var(--muted);font-size:14px}
+@media (max-width:900px){
+  .layout{grid-template-columns:1fr;gap:10px}
+  aside nav{position:static}
+  aside ol{flex-direction:row;flex-wrap:wrap;border-left:0;gap:8px}
+  aside a{border:1px solid var(--line);border-radius:999px;margin:0;padding:7px 12px}
+  header.hero .in{grid-template-columns:1fr}
+  .hero img.av{width:90px;height:90px;order:-1}
+}
+@media (max-width:560px){.navlinks a:not(.pri){display:none}}
+</style>
+</head>
+<body>
+<div class="nav"><div class="in">
+  <a class="brand" href="../site/"><img src="../assets/gd-mark.png" alt=""><span>Gym Dad<small>PRD</small></span></a>
+  <div class="navlinks"><a href="../site/">About</a><a class="pri" href="../">Try the app</a></div>
+</div></div>
+
+<header class="hero"><div class="in">
+  <div>
+    <div class="eyebrow">Product requirements</div>
+    <h1>Gym Dad App:<br><span class="glow">Requirements</span></h1>
+    <div class="meta"><span>Dec 1, 2026 · Chris Lysyj</span><span>Living document</span><span>Version 1 in prototype</span></div>
+  </div>
+  <img class="av" src="../assets/jim-avatar.jpg" alt="Jim">
+</div></header>
+
+<div class="layout">
+  <aside><nav aria-label="Contents"><div class="t">Contents</div><ol><li><a href="#overview">Overview</a></li><li><a href="#goals-and-priorities">Goals and priorities</a></li><li><a href="#audience">Audience</a></li><li><a href="#version-1-scope">Version 1 scope</a></li><li><a href="#safeguards-and-moderation">Safeguards and moderation</a></li><li><a href="#later-phases">Later phases</a></li><li><a href="#branding-platforms-and-approach">Branding, platforms and approach</a></li><li><a href="#prototype">Prototype</a></li><li><a href="#feedback-and-fixes">Feedback and fixes</a></li><li><a href="#open-questions-and-risks">Open questions and risks</a></li></ol></nav></aside>
+  <article>
+    <div class="callout"><span aria-hidden="true">📌</span><span>This page is published from the working requirements doc and is updated as decisions are made. Try the clickable prototype <a href="../">here</a>, or read the pitch on the <a href="../site/">Gym Dad page</a>.</span></div>
+<h2 id="overview">Overview</h2>
+<p>Gym Dad is a companion app for Jim's audience of about 700,000 TikTok followers: a free library of his exercises, workouts and recipes, plus a moderated place to ask him questions. It turns a following built on his age, humour and habit of helping people in the gym into a daily tool for beginners. Version one is a library and a forum; tracking and a paid tier come later.</p>
+<h2 id="goals-and-priorities">Goals and priorities</h2>
+<p>Utility comes first, audience growth second, and income third.</p>
+<ol><li><strong>Daily usefulness.</strong> Give followers something they open at the gym: clear workouts, exercises and recipes from Jim.</li><li><strong>Audience growth.</strong> Bring TikTok and Instagram followers into the app, and send app users back to his channels.</li><li><strong>Income, later.</strong> Jim wants to earn more from his brand, but the route is not settled. A Patreon-style paid tier is the leading idea and is treated as a separate piece of thinking.</li></ol>
+<h2 id="audience">Audience</h2>
+<p>The core user is a beginner who feels a little intimidated by the gym.</p>
+<ul><li><strong>Primary:</strong> younger women starting their gym journey, plus beginner men who are less confident.</li><li><strong>Secondary:</strong> established gym-goers who follow Jim mainly for the comedy and entertainment, not for day-to-day training.</li><li><strong>What that means:</strong> simple, friendly and low pressure, not a hardcore lifting log.</li><li><strong>Why they follow Jim:</strong> his age, and his habit of helping people in the gym, from using a machine to fixing one that is broken.</li></ul>
+<h2 id="version-1-scope">Version 1 scope</h2>
+<p>Version one is a content library from Jim plus a moderated Q&amp;A forum, with no tracking yet.</p>
+<div class="tbl"><table><thead><tr><th>Area</th><th>Included in version 1</th></tr></thead><tbody><tr><td>Exercise library</td><td>Jim's exercises, with his clips and how-to tips for using each machine</td></tr><tr><td>Workout library</td><td>Jim's workouts, built from those exercises</td></tr><tr><td>Recipes and meal prep</td><td>Jim's meals and meal-prep ideas with a macro breakdown, images, and a way to save them</td></tr><tr><td>Social links</td><td>Links and embeds for his TikTok and Instagram</td></tr><tr><td>Forum</td><td>Followers ask questions and Jim answers publicly; Jim and moderators join threads</td></tr><tr><td>Posting for Jim</td><td>The simplest possible way for Jim to add content, with help from Chris or helpers; linking to his TikTok if allowed</td></tr><tr><td>Sign-up</td><td>Date of birth at sign-up, 16 and over only</td></tr></tbody></table></div>
+<h2 id="safeguards-and-moderation">Safeguards and moderation</h2>
+<p>The forum is not a free-for-all: 16 and over only, public threads only, and automated flagging backed by human moderators.</p>
+<ul><li><strong>Minimum age 16.</strong> Date of birth entered at sign-up. This is deliberately simple, with no ID checks in version one, to avoid cost and friction. It is easy to falsify, so it is a first line, not a guarantee.</li><li><strong>No direct messages.</strong> Conversation stays in public threads where moderators can see it, because 16 and 17 year olds will be present.</li><li><strong>Automated flagging.</strong> Every post and comment is scanned as it is submitted for abuse, self-harm talk, spam, and adults trying to get personal with younger users. Flagged items go to a moderator queue, and the worst can be held back until someone approves them.</li><li><strong>Human moderators.</strong> Chris, Jim and one or two helpers make the final call. The scanner will sometimes miss things or over-flag, so it is a first filter only.</li><li><strong>Later option.</strong> Stronger age verification, such as ID or face-based checks through a third party, can be added if needed.</li></ul>
+<h2 id="later-phases">Later phases</h2>
+<p>Version one is the library and the forum; each later phase builds on it, in an order still to be decided.</p>
+<ul><li><strong>Follow and track workouts.</strong> Users link into Jim's workouts and log how they do against them, so the app becomes a day-to-day gym tracker, starting with beginners. How users connect to a workout still needs design; the prototype previews it by letting users tick off each set, without saving anything.</li><li><strong>Meal logging.</strong> Calorie and macro tracking for each user's day, building on the recipe macros from version one.</li><li><strong>Paid tier.</strong> A Patreon-style subscription with behind-the-scenes footage, deeper insights and possibly one-to-one coaching. The free tier keeps the library and the forum.</li></ul>
+<h2 id="branding-platforms-and-approach">Branding, platforms and approach</h2>
+<ul><li><strong>Name:</strong> Gym Dad, which is also Jim's social handle and plays on his first name.</li><li><strong>Brand assets:</strong> Chris has shared Jim's logo and imagery: the sketch-style Gym Dad logo, a blue GD mark and GYM DAD wordmark banners, a headshot of Jim, and a yellow-and-black Gymdad Jim poster (gym, comedy, help).</li><li><strong>App style:</strong> dark mode only. Near-black backgrounds and charcoal cards, with electric blue (#1FC8FF) for headings, buttons and highlights. Yellow marks the dad joke and posts waiting for Jim; red marks flagged posts. There is no light mode.</li><li><strong>Logo:</strong> the approved logo (EST. 2026) only exists with an APPROVED stamp over it, so the prototype uses the earlier EST. 2024 version until a clean file arrives.</li><li><strong>Platforms:</strong> iPhone first, with a Mac version as a bonus. The prototype is designed for iPhone and resizes for a Mac screen.</li><li><strong>Today's output:</strong> this requirements document and a clickable prototype, published at <a href="https://chrislysyj.github.io/gymdad-app/" target="_blank" rel="noopener">chrislysyj.github.io/gymdad-app</a> from the public repo <a href="https://github.com/chrislysyj/gymdad-app" target="_blank" rel="noopener">chrislysyj/gymdad-app</a>. It is not an App Store app; a real iPhone build comes later.</li></ul>
+<h2 id="prototype">Prototype</h2>
+<p>The clickable prototype is live at <a href="https://chrislysyj.github.io/gymdad-app/" target="_blank" rel="noopener">chrislysyj.github.io/gymdad-app</a> and covers every version 1 area with sample content.</p>
+<div class="tbl"><table><thead><tr><th>Screen</th><th>What it shows</th></tr></thead><tbody><tr><td>Sign-up</td><td>Jim's portrait and the date-of-birth check; under-16s are turned away, an empty date asks for one, and future dates can't be picked</td></tr><tr><td>Home</td><td>Today's workout pick, Latest on TikTok and Instagram cards, dad joke of the day, swipeable meal prep and machine how-to rows, saved items, Jim's latest answer, and a Meet Jim card with the poster and social links</td></tr><tr><td>Jim's latest</td><td>TikTok and Instagram tabs. TikTok shows Jim's live feed (profile, counts and newest videos) through TikTok's creator embed. Instagram shows his latest reels through Instagram's post embed. Each loads only when its tab is first opened</td></tr><tr><td>Library</td><td>Exercises, workouts and recipes as photo cards, with search and save for later</td></tr><tr><td>Recipe page</td><td>Calories plus protein, carbs and fat per serving as a ring and bars; a servings button that scales the ingredients; method steps</td></tr><tr><td>Workout page</td><td>Jim's tip and the moves with sets and reps; Start workout lets users tick off each set (not saved)</td></tr><tr><td>Exercise page</td><td>A placeholder for Jim's clip (TikTok embed or upload) and how-to steps</td></tr><tr><td>Ask Jim</td><td>Post a question; the simulated scan holds flagged posts; Helpful votes on threads</td></tr><tr><td>Jim's corner</td><td>Post to the library with an optional TikTok link; a box to paste Instagram links into the feed; the flag queue to approve or remove posts</td></tr></tbody></table></div>
+<p>It is a single web page with no build step. The food and exercise photos are Unsplash stock, and all recipes, macros and workouts are samples, not Jim's advice.</p>
+<h2 id="feedback-and-fixes">Feedback and fixes</h2>
+<p>Bugs and change requests go in as GitHub issues on <a href="https://github.com/chrislysyj/gymdad-app/issues" target="_blank" rel="noopener">chrislysyj/gymdad-app</a>. Tagging @claude in an issue starts Claude in GitHub, which replies in the thread and opens a pull request; nothing goes live until Chris merges it. Only Chris's account can trigger it, because the repo is public.</p>
+<p>The @claude setup is in place but not working yet: Claude rejected the saved token (401 invalid token), so a fresh one needs saving as the CLAUDE_CODE_OAUTH_TOKEN repo secret. Until then, fixes are made in Claude Code and pushed straight to the site.</p>
+<div class="tbl"><table><thead><tr><th>Date</th><th>Fix</th><th>Issue</th></tr></thead><tbody><tr><td>1 Dec 2026</td><td>TikTok and Instagram buttons in the Meet Jim card centred under the poster, with shorter labels so both fit on one line on iPhone</td><td><a href="https://github.com/chrislysyj/gymdad-app/issues/2" target="_blank" rel="noopener">#2</a></td></tr><tr><td>1 Dec 2026</td><td>Date of birth picker no longer jumps or resets while picking; an empty date asks for one, and future dates can't be picked</td><td><a href="https://github.com/chrislysyj/gymdad-app/issues/1" target="_blank" rel="noopener">#1</a></td></tr></tbody></table></div>
+<h2 id="open-questions-and-risks">Open questions and risks</h2>
+<ul class="tasks"><li class="open"><span class="box" aria-label="Open"></span><span><strong>Monetisation:</strong> what sits behind the paid tier, and at what price? Jim is not yet sure how to build this.</span></li><li class="open"><span class="box" aria-label="Open"></span><span><strong>TikTok:</strong> showing Jim's feed works today. The prototype uses TikTok's official creator embed, which updates by itself when he posts, with no uploads. Filing new videos into the library with one tap needs TikTok's developer API: Jim approves access once, TikTok reviews the app, and a small server keeps the connection fresh. Still to decide: build that for version 1, or later?</span></li><li class="open"><span class="box" aria-label="Open"></span><span><strong>Instagram:</strong> Instagram has no feed embed and blocks other sites from showing a profile, so the prototype embeds Jim's latest reels one by one; each new post needs its link pasted in Jim's corner. Fully automatic needs Instagram's developer API (a Creator or Business account, Meta review and a small server) or a paid feed service. Which, and when?</span></li><li class="open"><span class="box" aria-label="Open"></span><span><strong>Workout tracking:</strong> how do users link into Jim's workouts and log against them?</span></li><li class="open"><span class="box" aria-label="Open"></span><span><strong>Recipes:</strong> how do users save or download recipes, insights and images?</span></li><li class="open"><span class="box" aria-label="Open"></span><span><strong>Content supply:</strong> who produces and uploads the exercise, workout and recipe content, and how often?</span></li><li class="open"><span class="box" aria-label="Open"></span><span><strong>Qualifications:</strong> does Jim hold any coaching or nutrition qualifications? This affects what advice and coaching the app can offer.</span></li><li class="open"><span class="box" aria-label="Open"></span><span><strong>Moderation load:</strong> who covers the flag queue, and how quickly are flagged posts reviewed?</span></li><li class="open"><span class="box" aria-label="Open"></span><span><strong>Age check:</strong> a date of birth is easy to fake. At what point would stronger verification be added?</span></li><li class="open"><span class="box" aria-label="Open"></span><span><strong>Regulation:</strong> check what UK online safety and children's data rules require for a public forum that includes 16 and 17 year olds, before launch.</span></li><li class="open"><span class="box" aria-label="Open"></span><span><strong>Logo file:</strong> Chris to get a clean export of the approved EST. 2026 logo, without the APPROVED stamp.</span></li><li class="open"><span class="box" aria-label="Open"></span><span><strong>Photos and image rights:</strong> replace the Unsplash stock with Jim's own photos and clips before launch, and confirm the rights to all brand imagery.</span></li><li class="open"><span class="box" aria-label="Open"></span><span><strong>Website:</strong> Jim's poster promotes www.gymdadjim.com. Should the app link to it?</span></li><li class="open"><span class="box" aria-label="Open"></span><span><strong>Workout preview in version 1:</strong> keep set-by-set ticking (not saved) in version 1, or hold it for the tracking phase?</span></li><li class="open"><span class="box" aria-label="Open"></span><span><strong>Public prototype:</strong> the prototype site and repo are public and include Jim's images. Is Jim happy with that, or should they move somewhere private?</span></li><li class="open"><span class="box" aria-label="Open"></span><span><strong>@claude token:</strong> Chris to save a fresh Claude token as the CLAUDE_CODE_OAUTH_TOKEN repo secret, revoke the first one, then test @claude on issue #3.</span></li><li class="done"><span class="tick" aria-label="Done">✓</span><span><strong>Branding:</strong> Chris to share Jim's logo and colours.</span></li></ul>
+  </article>
+</div>
+
+<footer>Gym Dad · product requirements · page built 1 Dec 2026</footer>
+
+<script>
+// Highlight the current section in the contents list
+const links = [...document.querySelectorAll('aside a')];
+const map = new Map(links.map(a => [a.getAttribute('href').slice(1), a]));
+const io = new IntersectionObserver(es => es.forEach(e => {
+  if (e.isIntersecting) { links.forEach(l => l.classList.remove('on')); map.get(e.target.id)?.classList.add('on'); }
+}), { rootMargin: '-30% 0px -60% 0px' });
+document.querySelectorAll('article h2[id]').forEach(h => io.observe(h));
+</script>
+</body>
+</html>
