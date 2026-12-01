@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build prd/index.html from docs/PRD.md.
+"""Build prd/index.html from PRD.md.
 
 Usage (from the repo root):  python3 scripts/build-prd.py
 
@@ -13,7 +13,7 @@ from datetime import date
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-SRC = ROOT / "docs" / "PRD.md"
+SRC = ROOT / "PRD.md"
 OUT = ROOT / "prd" / "index.html"
 
 

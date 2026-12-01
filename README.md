@@ -6,7 +6,7 @@ A clickable prototype of **Gym Dad**, a companion app for Jim ([@gymdad_jim](htt
 
 **Sales page:** https://chrislysyj.github.io/gymdad-app/site/ (source in `site/`)
 
-**Product requirements (PRD):** https://chrislysyj.github.io/gymdad-app/prd/ (source in [`docs/PRD.md`](docs/PRD.md); rebuild the page with `python3 scripts/build-prd.py`)
+**Product requirements (PRD):** https://chrislysyj.github.io/gymdad-app/prd/ · plain Markdown: [`PRD.md`](PRD.md) (rebuild the page after editing with `python3 scripts/build-prd.py`)
 
 Designed for iPhone first; it also resizes for a Mac screen.
 
