@@ -4,6 +4,8 @@ A clickable prototype of **Gym Dad**, a companion app for Jim ([@gymdad_jim](htt
 
 **Try it:** https://chrislysyj.github.io/gymdad-app/
 
+**Sales page:** https://chrislysyj.github.io/gymdad-app/site/ (source in `site/`)
+
 Designed for iPhone first; it also resizes for a Mac screen.
 
 ## What's in it
